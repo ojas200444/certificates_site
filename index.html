@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>My Certificates</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--muted:#94a3b8;--accent:#7c3aed}
+    html,body{height:100%;margin:0;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;background:linear-gradient(180deg,#071126 0%, #071a2b 100%);color:#e6eef8;line-height:1.6}
+    .wrap{max-width:980px;margin:36px auto;padding:24px}
+    header{display:flex;align-items:center;gap:16px}
+    .avatar{width:64px;height:64px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#06b6d4);display:flex;align-items:center;justify-content:center;font-weight:700}
+    h1{margin:0;font-size:20px}
+    p.lead{margin:6px 0 18px;color:var(--muted)}
+
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+    .card{background:rgba(255,255,255,0.03);padding:18px;border-radius:12px;box-shadow:0 6px 18px rgba(2,6,23,0.6);display:flex;flex-direction:column;gap:12px}
+    .card .title{font-weight:600;display:flex;align-items:center;gap:10px}
+    .card img.icon{width:48px;height:48px;border-radius:8px}
+    .meta{font-size:13px;color:var(--muted)}
+    .actions{margin-top:auto;display:flex;gap:10px}
+    .btn{padding:8px 10px;border-radius:8px;border:0;cursor:pointer;font-weight:600}
+    .btn.preview{background:linear-gradient(90deg,var(--accent),#0ea5e9);color:white}
+    .btn.open{background:transparent;color:var(--accent);border:1px solid rgba(124,58,237,0.18)}
+
+    /* modal */
+    .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(2,6,23,0.6);z-index:50}
+    .modal.open{display:flex}
+    .viewer{width:92%;max-width:1000px;height:82%;background:#081025;border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+    .viewer header{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent)}
+    .viewer iframe{flex:1;border:0}
+    .close{background:transparent;border:0;color:var(--muted);font-weight:700;cursor:pointer}
+
+    @media (max-width:520px){.viewer{height:92%}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="avatar">OS</div>
+      <div>
+        <h1>Ojas Surana</h1>
+        <p class="lead">Click any item to preview or open the PDF in a new tab.</p>
+      </div>
+    </header>
+
+    <div class="grid" id="grid">
+      <article class="card" data-src="/Users/ojas/CertificatesOnWeb/ProgrammingForEverybody_Certificate.pdf">
+        <div class="title">
+          <img class="icon" src="/Users/ojas/CertificatesOnWeb/U-M_Logo-Hex.png" alt="Python" />
+          Programming for Everybody (Getting Started with Python) Certificate
+        </div>
+        <div class="meta">Issued: Dec 18 2024</div>
+        <div class="actions">
+          <button class="btn preview">Preview</button>
+          <a class="btn open" href="/Users/ojas/CertificatesOnWeb/ProgrammingForEverybody_Certificate.pdf" target="_blank" rel="noopener">Open</a>
+        </div>
+      </article>
+
+      <article class="card" data-src="/Users/ojas/CertificatesOnWeb/FoundationsOfDigitalMarketingAndE-commerce_Certificate.pdf">
+        <div class="title">
+          <img class="icon" src="/Users/ojas/CertificatesOnWeb/google.png" alt="Google" />
+          Foundations of Digital Marketing and E-commerce Certificate
+        </div>
+        <div class="meta">Issued: Nov 05 2024</div>
+        <div class="actions">
+          <button class="btn preview">Preview</button>
+          <a class="btn open" href="/Users/ojas/CertificatesOnWeb/FoundationsOfDigitalMarketingAndE-commerce_Certificate.pdf" target="_blank" rel="noopener">Open</a>
+        </div>
+      </article>
+
+      <article class="card" data-src="/Users/ojas/CertificatesOnWeb/AttractAndEngageCustomersWithDigitalMarketing_Certificate.pdf">
+        <div class="title">
+          <img class="icon" src="/Users/ojas/CertificatesOnWeb/google.png" alt="Google" />
+          Attract and Engage Customers with Digital Marketing Certificate
+        </div>
+        <div class="meta">Issued: Dec 12 2024</div>
+        <div class="actions">
+          <button class="btn preview">Preview</button>
+          <a class="btn open" href="/Users/ojas/CertificatesOnWeb/AttractAndEngageCustomersWithDigitalMarketing_Certificate.pdf" target="_blank" rel="noopener">Open</a>
+        </div>
+      </article>
+
+    </div>
+  </div>
+
+  <!-- Modal viewer -->
+  <div id="modal" class="modal" role="dialog" aria-hidden="true">
+    <div class="viewer" role="document">
+      <header>
+        <div id="modalTitle">Preview</div>
+        <div>
+          <button id="downloadBtn" class="close">Download</button>
+          <button id="closeBtn" class="close">Close ✕</button>
+        </div>
+      </header>
+      <iframe id="pdfFrame" src="" title="PDF Preview"></iframe>
+    </div>
+  </div>
+
+  <script>
+    // -- Minimal JS to open preview modal --
+    document.querySelectorAll('.card').forEach(card => {
+      const previewBtn = card.querySelector('.preview');
+      const src = card.getAttribute('data-src');
+      previewBtn.addEventListener('click', () => openPreview(src, card.querySelector('.title').textContent));
+    });
+
+    const modal = document.getElementById('modal');
+    const pdfFrame = document.getElementById('pdfFrame');
+    const modalTitle = document.getElementById('modalTitle');
+    const closeBtn = document.getElementById('closeBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+
+    function openPreview(src, title){
+      modalTitle.textContent = title;
+      pdfFrame.src = src;
+      downloadBtn.onclick = () => window.open(src, '_blank');
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden','false');
+    }
+
+    function closePreview(){
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden','true');
+      pdfFrame.src = '';
+    }
+
+    closeBtn.addEventListener('click', closePreview);
+    modal.addEventListener('click', (e)=>{ if(e.target === modal) closePreview(); });
+    document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape') closePreview(); });
+  </script>
+</body>
+</html>
